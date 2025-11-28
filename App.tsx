@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import StoryInput from './components/StoryInput';
 import SynopsisViewer from './components/SynopsisViewer';
 import StoryboardEditor from './components/StoryboardEditor';
@@ -15,7 +15,14 @@ import {
   generateAudio,
 } from './services/geminiService';
 
+// Import EYU App
+import EYUApp from './components/eyu/EYUApp';
+
+type AppMode = 'ovideo' | 'eyu';
+
 const App: React.FC = () => {
+  const [appMode, setAppMode] = useState<AppMode>('eyu'); // Default to EYU
+  
   const [step, setStep] = useState<AppStep>(AppStep.INPUT);
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
@@ -89,7 +96,7 @@ const App: React.FC = () => {
     setScenes(prev => prev.map(s => s.id === sceneId ? { ...s, ...updates } : s));
   };
   
-  const handleGenerateImage = useCallback(async (sceneId: number, style: string) => {
+  const handleGenerateImage = async (sceneId: number, style: string) => {
     const scene = scenes.find(s => s.id === sceneId);
     if (!scene) return;
     
@@ -105,9 +112,9 @@ const App: React.FC = () => {
       updateSceneState(sceneId, { imageStatus: 'error', imageError: errorMessage });
       updateStatus(`場景 ${sceneId} 圖片生成失敗。`, false);
     }
-  }, [scenes]);
+  };
 
-  const handleGenerateVideo = useCallback(async (sceneId: number) => {
+  const handleGenerateVideo = async (sceneId: number) => {
     const scene = scenes.find(s => s.id === sceneId);
     if (!scene || !scene.imageUrl) return;
 
@@ -131,9 +138,9 @@ const App: React.FC = () => {
       updateSceneState(sceneId, { videoStatus: 'error', videoError: errorMessage });
       updateStatus(`場景 ${sceneId} 影片生成失敗。`, false);
     }
-  }, [scenes]);
+  };
 
-  const handleGenerateAudio = useCallback(async (sceneId: number) => {
+  const handleGenerateAudio = async (sceneId: number) => {
     const scene = scenes.find(s => s.id === sceneId);
     if (!scene) return;
 
@@ -149,9 +156,14 @@ const App: React.FC = () => {
       updateSceneState(sceneId, { audioStatus: 'error', audioError: errorMessage });
       updateStatus(`場景 ${sceneId} 旁白生成失敗。`, false);
     }
-  }, [scenes]);
+  };
 
+  // Render EYU App if in EYU mode
+  if (appMode === 'eyu') {
+    return <EYUApp />;
+  }
 
+  // Original OVIDEO rendering
   const renderStep = () => {
     switch (step) {
       case AppStep.INPUT:

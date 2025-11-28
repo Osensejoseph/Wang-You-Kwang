@@ -1,4 +1,4 @@
-import React, 'react';
+import React from 'react';
 import type { Scene } from '../types';
 import { LoadingSpinner, RefreshIcon, XCircleIcon, CheckIcon, PlayIcon } from './icons';
 
